@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love You Shree 💜</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0d0d0d;
+    color: #e0e0e0;
+    font-family: 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  #container {
+    width: 100%;
+    max-width: 640px;
+  }
+  pre#logo {
+    font-size: 5.2px;
+    line-height: 1.15;
+    color: #a78bfa;
+    white-space: pre;
+    overflow-x: auto;
+    margin-bottom: 2rem;
+    letter-spacing: 0px;
+  }
+  h2 {
+    font-size: 15px;
+    font-weight: normal;
+    color: #a78bfa;
+    margin-bottom: 1.25rem;
+  }
+  #log {
+    background: #1a1a1a;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    font-size: 14px;
+    min-height: 70px;
+    white-space: pre-wrap;
+    line-height: 1.7;
+    margin: 1rem 0;
+    color: #e0e0e0;
+  }
+  #lives {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 6px;
+  }
+  .diff-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .diff-row button {
+    flex: 1;
+    padding: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    background: #1a1a1a;
+    color: #e0e0e0;
+    border: 1px solid #333;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .diff-row button:hover { background: #252525; border-color: #555; }
+  .diff-row button.sel { background: #4c1d95; border-color: #7c3aed; color: #fff; }
+  #input-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  input[type=number] {
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background: #1a1a1a;
+    color: #e0e0e0;
+    width: 130px;
+    outline: none;
+  }
+  input[type=number]:focus { border-color: #7c3aed; }
+  #guessBtn {
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    padding: 9px 20px;
+    border-radius: 8px;
+    border: 1px solid #7c3aed;
+    background: #4c1d95;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  #guessBtn:hover { background: #5b21b6; }
+  #restartBtn {
+    margin-top: 1rem;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background: #1a1a1a;
+    color: #aaa;
+    cursor: pointer;
+    display: none;
+  }
+  #restartBtn:hover { background: #252525; color: #e0e0e0; }
+</style>
+</head>
+<body>
+<div id="container">
+  <pre id="logo">.___    .____                                                    _________.__                          
+|   |   |    |    _______  __ ____      ___.__. ____  __ __     /   _____/|  |_________   ____   ____  
+|   |   |    |   /  _ \  \/ // __ \    <   |  |/  _ \|  |  \    \_____  \ |  |  \_  __ \_/ __ \_/ __ \ 
+|   |   |    |__(  <_> )   /\  ___/     \___  (  <_> )  |  /    /        \|   Y  \  | \/\  ___/\  ___/ 
+|___|   |_______ \____/ \_/  \___  >    / ____|\____/|____/    /_______  /|___|  /__|    \___  >\___  >
+                \/               \/     \/                             \/      \/            \/     \/ </pre>
+
+  <div id="diff-screen">
+    <h2>Do you want it to be hard or easy baby girl?</h2>
+    <div class="diff-row">
+      <button onclick="startGame('easy')" class="sel">Easy (10 lives)</button>
+      <button onclick="startGame('hard')">Hard (5 lives)</button>
+    </div>
+  </div>
+
+  <div id="game-screen" style="display:none;">
+    <div id="lives"></div>
+    <div id="log"></div>
+    <div id="input-row">
+      <input type="number" id="guessInput" min="1" max="100" placeholder="1 – 100" />
+      <button id="guessBtn" onclick="makeGuess()">Guess!</button>
+    </div>
+    <button id="restartBtn" onclick="reset()">Play again? 🔄</button>
+  </div>
+</div>
+
+<script>
+  let secret, tries, over;
+
+  function startGame(diff) {
+    document.getElementById('diff-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'block';
+    secret = Math.floor(Math.random() * 100) + 1;
+    tries = diff === 'hard' ? 5 : 10;
+    over = false;
+    document.getElementById('restartBtn').style.display = 'none';
+    document.getElementById('guessInput').disabled = false;
+    document.getElementById('guessBtn').disabled = false;
+    updateLives();
+    setLog("Guess a number between 1 and 100 kolli!");
+  }
+
+  function updateLives() {
+    document.getElementById('lives').textContent = "Lives left: " + tries;
+  }
+
+  function setLog(msg) {
+    document.getElementById('log').textContent = msg;
+  }
+
+  function makeGuess() {
+    if (over) return;
+    const input = document.getElementById('guessInput');
+    const val = parseInt(input.value);
+    if (!val || val < 1 || val > 100) {
+      setLog("Enter a number between 1 and 100 kolli!");
+      return;
+    }
+    input.value = '';
+
+    if (val === secret) {
+      setLog("you guessed right Shree! 🎉\nyou win Kathe! ❤️");
+      over = true;
+      document.getElementById('guessInput').disabled = true;
+      document.getElementById('guessBtn').disabled = true;
+      document.getElementById('restartBtn').style.display = 'inline-block';
+      return;
+    }
+
+    tries--;
+    updateLives();
+
+    const dir = val > secret ? "Too high kanno" : "Too Low kandamma";
+
+    if (tries === 0) {
+      setLog(dir + "\n\nGame over! yenamma ninu? 😤\nThe number was " + secret);
+      over = true;
+      document.getElementById('guessInput').disabled = true;
+      document.getElementById('guessBtn').disabled = true;
+      document.getElementById('restartBtn').style.display = 'inline-block';
+    } else {
+      setLog(dir + "\n\nguess again, lives left are '" + tries + "' gube thara adadira, correctagi adu");
+    }
+  }
+
+  function reset() {
+    document.getElementById('diff-screen').style.display = 'block';
+    document.getElementById('game-screen').style.display = 'none';
+  }
+
+  document.getElementById('guessInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') makeGuess();
+  });
+</script>
+</body>
+</html>
